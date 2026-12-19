@@ -20,7 +20,14 @@ extern NSNotificationName UIPresentationControllerPresentationTransitionWillBegi
 @end
 
 // private functions
-extern BOOL _UISolariumEnabled(void) __attribute__((weak_import));
+#import <dlfcn.h>
+// _UISolariumEnabled is only present in the iOS 26 SDK/runtime; resolve it at
+// runtime so the app still links and runs against the iOS 18 SDK used by CI.
+static inline BOOL _UISolariumEnabled(void) {
+    static BOOL (*fn)(void);
+    if (!fn) fn = (BOOL (*)(void))dlsym(RTLD_DEFAULT, "_UISolariumEnabled");
+    return fn ? fn() : NO;
+}
 
 @interface UIBarButtonItem(private)
 - (UIView *)view;
