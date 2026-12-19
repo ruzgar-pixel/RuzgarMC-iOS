@@ -84,6 +84,11 @@ jobs:
           "$BOOTJDK/javac" -version
           gmake -j"$(sysctl -n hw.ncpu)" dsym package PLATFORM=2
 
+      - name: RuzgarMC.tipa derle (TrollStore JIT, imzasiz)
+        run: |
+          set -euo pipefail
+          gmake package PLATFORM=2 TROLLSTORE_JIT_ENT=1
+
       - name: Ciktilari listele
         if: always()
         run: |
