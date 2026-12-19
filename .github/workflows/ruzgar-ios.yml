@@ -21,11 +21,20 @@ jobs:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: "utf-8"
     steps:
-      - name: Depoyu al (alt modullerle)
+      - name: Depoyu al
         uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 1
+
+      - name: Alt modulleri al (perfetto GitHub aynasindan, sig)
+        run: |
+          set -euo pipefail
+          # android.googlesource.com GitHub Actions runner'larindan cozulemeyebiliyor;
+          # perfetto'nun ayni commit'i google/perfetto GitHub aynasinda mevcut.
+          git config --global url."https://github.com/google/perfetto.git".insteadOf "https://android.googlesource.com/platform/external/perfetto"
+          git submodule sync --recursive
+          git submodule update --init --depth 1 --recursive
+          git submodule status --recursive | head -20
 
       - name: Araclari kur (ldid, gmake)
         run: |
