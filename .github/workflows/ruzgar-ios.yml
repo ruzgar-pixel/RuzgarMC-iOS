@@ -44,15 +44,38 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-path
 
+      - name: JDK 8 onbellegi
+        uses: actions/cache@v4
+        with:
+          path: ~/jdk8-zulu
+          key: zulu8-macos-aarch64-jdk8.0.514
+
       - name: JDK 8 indir (Zulu, arm64)
         run: |
           set -euo pipefail
-          curl -fsSL -o "$RUNNER_TEMP/zulu8.tar.gz" \
-            "https://cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-fx-jdk8.0.514-macosx_aarch64.tar.gz"
-          mkdir -p "$RUNNER_TEMP/jdk8"
-          tar xzf "$RUNNER_TEMP/zulu8.tar.gz" -C "$RUNNER_TEMP/jdk8" --strip-components=1
-          echo "BOOTJDK=$RUNNER_TEMP/jdk8/bin" >> "$GITHUB_ENV"
-          "$RUNNER_TEMP/jdk8/bin/javac" -version
+          JAVAC="$(find "$HOME/jdk8-zulu" -path '*/bin/javac' -type f 2>/dev/null | head -1 || true)"
+          if [ -z "$JAVAC" ]; then
+            rm -rf "$HOME/jdk8-zulu"
+            mkdir -p "$HOME/jdk8-zulu"
+            curl -fsSL -o "$RUNNER_TEMP/zulu8.tar.gz" \
+              "https://cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-fx-jdk8.0.514-macosx_aarch64.tar.gz"
+            tar xzf "$RUNNER_TEMP/zulu8.tar.gz" -C "$HOME/jdk8-zulu"
+            JAVAC="$(find "$HOME/jdk8-zulu" -path '*/bin/javac' -type f | head -1)"
+          fi
+          test -n "$JAVAC"
+          BOOTJDK="$(dirname "$JAVAC")"
+          echo "BOOTJDK=$BOOTJDK" >> "$GITHUB_ENV"
+          "$BOOTJDK/javac" -version
+
+      - name: JRE onbellegi
+        uses: actions/cache@v4
+        with:
+          path: |
+            depends/java-8-openjdk
+            depends/java-17-openjdk
+            depends/java-21-openjdk
+            depends/java-25-openjdk
+          key: ios-jre-8-17-21-25-v1
 
       - name: RuzgarMC.ipa derle (imzasiz)
         run: |
