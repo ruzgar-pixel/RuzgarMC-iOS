@@ -1,0 +1,72 @@
+name: RuzgarMC iOS Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruzgar-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    name: iOS arm64 (imzasiz IPA)
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - name: Depoyu al (alt modullerle)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Araclari kur (ldid, gmake)
+        run: |
+          brew install ldid make
+          gmake --version | head -1
+          ldid -v 2>&1 | head -2 || true
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: JDK 8 indir (Zulu, arm64)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/zulu8.tar.gz" \
+            "https://cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-fx-jdk8.0.514-macosx_aarch64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/jdk8"
+          tar xzf "$RUNNER_TEMP/zulu8.tar.gz" -C "$RUNNER_TEMP/jdk8" --strip-components=1
+          echo "BOOTJDK=$RUNNER_TEMP/jdk8/bin" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/jdk8/bin/javac" -version
+
+      - name: RuzgarMC.ipa derle (imzasiz)
+        run: |
+          set -euo pipefail
+          echo "BOOTJDK=$BOOTJDK"
+          "$BOOTJDK/javac" -version
+          gmake -j"$(sysctl -n hw.ncpu)" dsym package PLATFORM=2
+
+      - name: Ciktilari listele
+        if: always()
+        run: |
+          ls -lh artifacts/ 2>/dev/null || true
+
+      - name: Derleme gunlugu (hata durumunda)
+        if: failure()
+        run: |
+          find Natives/build artifacts -maxdepth 3 -type f \( -name "*.log" -o -name "*.txt" \) -print 2>/dev/null | head -30 || true
+
+      - name: IPA artefaktlarini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: RuzgarMC-iOS-2.0.0-unsigned
+          path: |
+            artifacts/com.ruzgarpixel.ruzgarmc-*.ipa
+            artifacts/com.ruzgarpixel.ruzgarmc-*-trollstore.tipa
+          if-no-files-found: error

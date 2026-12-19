@@ -1,0 +1,18 @@
+RuzgarMC iOS
+============
+
+This repository is a modified version (fork) of Angel Aura Amethyst (iOS):
+
+  Upstream: https://github.com/AngelAuraMC/Amethyst-iOS
+  License:  GNU General Public License v3.0 (see LICENSE)
+
+Modifications for RuzgarMC (2026):
+- Rebranded application name to "RuzgarMC", bundle identifier to
+  "com.ruzgarpixel.ruzgarmc", URL scheme to "ruzgarmc", version 2.0.0.
+- Replaced application icons and logo assets with RuzgarMC artwork.
+- Updated user-visible strings, usage descriptions and the About text.
+- Changed the News tab to open RuzgarMC's GitHub Releases page.
+- Removed upstream CI workflows requiring self-hosted runners and added
+  .github/workflows/ruzgar-ios.yml building unsigned IPA/TIPA on macos-15.
+
+The modified source is distributed under the same GNU GPL v3.0 license.
